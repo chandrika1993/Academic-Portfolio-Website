@@ -15,17 +15,17 @@
  
 ## Results
  
-Live Google PageSpeed Insights, 11 November 2026:
+Live Google PageSpeed Insights, 20 December 2026 (mobile, home page):
  
 | Page | Mobile performance | Mobile LCP | Desktop performance | Accessibility | Best Practices | SEO |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Home | **92** | 2.1 s | **98** | 100 | 100 | 100 |
+| Home | **99** | 2.2 s | **98** | 100 | 100 | 100 |
 | Paper page (smartphone theft) | **92** | 2.6 s | **99** | 100 | 100 | 100 |
 | Publications | **90** | 2.8 s | **96** | 100 | 100 | 100 |
  
-Importing Ionic 9 per component cut the initial bundle from 1.60 MB to 734 kB (292 kB to 201 kB transferred). After that and the Angular 22 upgrade, the home page's main content loads in 2.1 s on mobile, under Google's 2.5 s threshold (previously about 3.5 s).
+Importing Ionic 9 per component cut the initial bundle from 1.60 MB to 734 kB (292 kB to 201 kB transferred). After that and the Angular 22 upgrade, the home page's main content loads in about 2.2 s on mobile, under Google's 2.5 s threshold (previously about 3.5 s).
  
-<img src="docs/screenshots/pagespeed-mobile.webp" alt="Google PageSpeed Insights mobile results for divyanshubhardwaj.com: Performance 92, Accessibility 100, Best Practices 100, SEO 100" width="900">
+<img src="docs/screenshots/pagespeed-mobile.webp" alt="Google PageSpeed Insights mobile results for divyanshubhardwaj.com: Performance 99, Accessibility 100, Best Practices 100, SEO 100" width="900">
 
 ----
  
@@ -121,16 +121,16 @@ Each page sets its own title, description, canonical URL, structured data and ci
 **Why:** In a single page app, head tags otherwise leak between routes. Scoping them per page fixed a real bug where navigating from one paper to another dropped the second paper's tags.
  
 ### 12. Hosting and edge configuration as code
-`firebase.json` defines clean URLs, redirects (for example `/datenschutz` to the German privacy page), the SPA fallback, and headers: Content Security Policy, HSTS, `Permissions-Policy`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`. Hashed assets are cached long term, HTML is never cached.
-**Why:** Security and caching are versioned and reviewed like code. Deploys are visible immediately while static assets come from the edge cache. Cloudflare sits in front as the CDN.
+`firebase.json` defines clean URLs, redirects (for example `/datenschutz` to the German privacy page), the SPA fallback, and headers: Content Security Policy, HSTS, `Permissions-Policy`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`. Hashed assets are cached long term, HTML is never cached. A `check-dist` script fails the deploy if required files (icons, manifest, `security.txt`, `humans.txt`, CV and paper PDFs) are missing from the build output, or if removed assets sneak back in.
+**Why:** Security and caching are versioned and reviewed like code. Deploys are visible immediately while static assets come from the edge cache. Cloudflare sits in front as the CDN, with analytics snippet injection and email obfuscation disabled so the tight CSP stays intact. The domain sends no email (the contact form sends via EmailJS from a Gmail account), so SPF, DMARC (`p=reject`) and a wildcard DKIM record declare that nothing may send as @divyanshubhardwaj.com, closing email spoofing.
  
 ### 13. Privacy by design
 No cookies, no analytics trackers and no browser storage. One bilingual privacy page (English and German) with the language chosen from `?lang=` or the browser language, written for GDPR and the German TDDDG.
 **Why:** The site is operated from Germany. Not collecting data removes the need for a cookie banner and keeps the policy short and honest.
  
 ### 14. Responsive, optimised media
-Images are WebP with 1x, 2x and mobile variants through `srcset`, have explicit dimensions to prevent layout shift, and below the fold images load lazily. Large files such as paper PDFs and posters are served from Firebase Storage instead of the app bundle.
-**Why:** Small downloads on mobile, no layout shift, and a lean deploy.
+Images are WebP with 1x, 2x and mobile variants through `srcset`, have explicit dimensions to prevent layout shift, and below the fold images load lazily. Paper PDFs, posters and the CV are kept in Firebase Storage and fetched at build time, then served from the site's own domain under clean URLs (`/publications/<slug>.pdf`, `/cv/CV_DivyanshuBhardwaj.pdf`), so crawlers and Google Scholar see first-party PDFs while storage stays the source of truth. Binary assets that cannot be committed through the usual flow (app icons) are stored base64-encoded and decoded at build time; the icons match the original pink-blob favicon, with a transparent background except the apple-touch icon.
+**Why:** Small downloads on mobile, no layout shift, first-party PDF URLs, and a lean deploy.
  
 ### 15. Guardrails in the build
 Angular size budgets fail the build if the initial bundle grows past its limit. ESLint with Angular ESLint and TypeScript rules runs on the codebase. Environment specific config uses `fileReplacements`.
@@ -146,7 +146,8 @@ Puppeteer scripts check every route on desktop and mobile viewports (rendering, 
  
 - Schema.org JSON-LD: `Person`, `ProfilePage`, `WebSite`, `ScholarlyArticle`, `CollectionPage`, `ItemList`, `BreadcrumbList`.
 - Google Scholar `citation_*` meta tags on every paper page.
-- Generated XML sitemap, canonical URLs, Open Graph and Twitter cards, and `llms.txt` for AI assistants.
+- Generated XML sitemap, canonical URLs, Open Graph and Twitter cards (photo only, after testing a designed share card in WhatsApp previews), `llms.txt` for AI assistants, plus `security.txt` and `humans.txt`.
+- Exactly one `ProfilePage` and one `WebSite` JSON-LD node, deduplicated after a structured-data audit; `og:locale` en_GB; web app manifest with 192/512 icons and apple-touch-icon.
 - Identity links (`sameAs`) to Wikidata, ORCID, DBLP, ACM and Google Scholar.
   
 ### Search performance
