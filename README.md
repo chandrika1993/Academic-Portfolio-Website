@@ -15,7 +15,7 @@
  
 ## Results
  
-Live Google PageSpeed Insights, 20 December 2026 (mobile, home page):
+Live Google PageSpeed Insights, 21 December 2026 (mobile, home page):
  
 | Page | Mobile performance | Mobile LCP | Desktop performance | Accessibility | Best Practices | SEO |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -25,7 +25,7 @@ Live Google PageSpeed Insights, 20 December 2026 (mobile, home page):
  
 Importing Ionic 9 per component cut the initial bundle from 1.60 MB to 734 kB (292 kB to 201 kB transferred). After that and the Angular 22 upgrade, the home page's main content loads in about 2.2 s on mobile, under Google's 2.5 s threshold (previously about 3.5 s).
  
-<img src="docs/screenshots/pagespeed-mobile.webp" alt="Google PageSpeed Insights mobile results for divyanshubhardwaj.com: Performance 99, Accessibility 100, Best Practices 100, SEO 100" width="900">
+<img src="docs/screenshots/pagespeed-mobile%20(1).webp" alt="Google PageSpeed Insights mobile results for divyanshubhardwaj.com: Performance 99, Accessibility 100, Best Practices 100, SEO 100" width="900">
 
 ----
  
